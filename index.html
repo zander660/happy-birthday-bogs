@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Happy Birthday</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="stage">
+  <div class="stars" id="stars"></div>
+  <div id="confettiLayer"></div>
+  <div id="balloonLayer"></div>
+
+  <div class="question-screen" id="questionScreen">
+    <p class="question-title">Ready for your surprise, Bogs?</p>
+    <div class="btn-row">
+      <button class="choice-btn" id="yesBtn">Yes</button>
+    </div>
+    <button class="choice-btn" id="noBtn">No</button>
+  </div>
+
+  <div class="party-screen hidden-screen" id="partyScreen">
+    <h1 class="headline">Happy <span class="accent">Birthday</span><br>Bogs!</h1>
+    <p class="subtext">wishing you a day as bright as your candles</p>
+
+    <div class="cake-wrap">
+      <div class="candles">
+        <div class="candle"><div class="flame"></div></div>
+        <div class="candle"><div class="flame"></div></div>
+        <div class="candle"><div class="flame"></div></div>
+      </div>
+      <div class="tier top"><div class="drip"></div></div>
+      <div class="tier bottom"><div class="drip"></div></div>
+      <div class="plate"></div>
+    </div>
+
+    <button class="made-with" id="tapBtn">tap</button>
+  </div>
+
+  <div id="flowerLayer"></div>
+</div>
+
+<script>
+  // stars
+  const starsEl = document.getElementById('stars');
+  for(let i=0;i<60;i++){
+    const s = document.createElement('div');
+    s.className='star';
+    s.style.left = Math.random()*100+'%';
+    s.style.top = Math.random()*70+'%';
+    s.style.animationDelay = (Math.random()*3)+'s';
+    starsEl.appendChild(s);
+  }
+
+  // confetti
+  const colors = ['#ff6b9d','#ffd166','#4ecdc4','#fff6ea'];
+  const confettiLayer = document.getElementById('confettiLayer');
+  for(let i=0;i<40;i++){
+    const c = document.createElement('div');
+    c.className='confetti';
+    c.style.left = Math.random()*100+'%';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDuration = (4+Math.random()*4)+'s';
+    c.style.animationDelay = (Math.random()*6)+'s';
+    c.style.borderRadius = Math.random()>0.5 ? '50%' : '2px';
+    confettiLayer.appendChild(c);
+  }
+
+  // balloons
+  const balloonColors = ['#ff6b9d','#4ecdc4','#ffd166','#c77dff'];
+  const balloonLayer = document.getElementById('balloonLayer');
+  const positions = [8,22,78,92,15,85];
+  positions.forEach((pos,i)=>{
+    const b = document.createElement('div');
+    b.className='balloon';
+    const color = balloonColors[i % balloonColors.length];
+    b.style.background = `radial-gradient(circle at 30% 30%, ${color}, ${color}cc)`;
+    b.style.left = pos+'%';
+    b.style.animationDuration = (14+Math.random()*8)+'s';
+    b.style.animationDelay = (Math.random()*6)+'s';
+    balloonLayer.appendChild(b);
+  });
+
+  // tap to bloom flowers
+  const flowerEmojis = ['🌸','🌷','🌼','🌻','💐'];
+  const flowerLayer = document.getElementById('flowerLayer');
+  const tapBtn = document.getElementById('tapBtn');
+
+  tapBtn.addEventListener('click', () => {
+    const count = 14;
+    for(let i=0;i<count;i++){
+      const f = document.createElement('div');
+      f.className='flower';
+      f.textContent = flowerEmojis[Math.floor(Math.random()*flowerEmojis.length)];
+      f.style.left = (Math.random()*90+5)+'%';
+      f.style.fontSize = (18+Math.random()*20)+'px';
+      f.style.animationDelay = (Math.random()*0.5)+'s';
+      f.style.animationDuration = (2.2+Math.random()*1.2)+'s';
+      flowerLayer.appendChild(f);
+      setTimeout(()=> f.remove(), 4200);
+    }
+  });
+
+  // question screen: dodging "No" button + "Yes" reveal
+  const questionScreen = document.getElementById('questionScreen');
+  const partyScreen = document.getElementById('partyScreen');
+  const yesBtn = document.getElementById('yesBtn');
+  const noBtn = document.getElementById('noBtn');
+
+  function dodgeNo(){
+    const screenRect = questionScreen.getBoundingClientRect();
+    const yesRect = yesBtn.getBoundingClientRect();
+    const btnW = noBtn.offsetWidth;
+    const btnH = noBtn.offsetHeight;
+    const margin = 16;
+    const maxX = Math.max(screenRect.width - btnW - margin*2, 0);
+    const maxY = Math.max(screenRect.height - btnH - margin*2, 0);
+
+    const yesCenterX = yesRect.left - screenRect.left + yesRect.width/2;
+    const yesCenterY = yesRect.top - screenRect.top + yesRect.height/2;
+    const minDistance = Math.min(screenRect.width, screenRect.height) * 0.35;
+
+    let x, y, tries = 0;
+    do{
+      x = margin + Math.random()*maxX;
+      y = margin + Math.random()*maxY;
+      const dx = (x + btnW/2) - yesCenterX;
+      const dy = (y + btnH/2) - yesCenterY;
+      tries++;
+      if(Math.sqrt(dx*dx + dy*dy) >= minDistance || tries > 20) break;
+    } while(true);
+
+    noBtn.style.left = x+'px';
+    noBtn.style.top = y+'px';
+  }
+
+  // place it away from Yes right from the start
+  dodgeNo();
+
+  noBtn.addEventListener('mouseenter', dodgeNo);
+  noBtn.addEventListener('click', dodgeNo);
+  noBtn.addEventListener('touchstart', (e)=>{ e.preventDefault(); dodgeNo(); });
+
+  yesBtn.addEventListener('click', () => {
+    questionScreen.classList.add('hide');
+    setTimeout(()=>{
+      questionScreen.classList.add('hidden-screen');
+      partyScreen.classList.remove('hidden-screen');
+      requestAnimationFrame(()=> partyScreen.classList.add('show'));
+    }, 500);
+  });
+</script>
+
+</body>
+</html>
